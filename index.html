@@ -246,5 +246,446 @@
 
     .card {
       background: var(--card);
-      border-radius: 
-    
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      transition: background 0.35s ease, transform 0.25s ease;
+    }
+    .card h2 {
+      font-size: 1.08rem;
+      margin-bottom: 10px;
+      color: var(--primary);
+    }
+
+    .panel-anim {
+      animation: fadeSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .plot-box {
+      background: var(--plot-bg);
+      border: 2px dashed var(--primary);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+      transition: background 0.35s ease, border-color 0.35s ease;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 1rem;
+      background: var(--input-bg);
+      color: var(--text);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(var(--glow-rgb), 0.18);
+      transform: translateY(-1px);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    button.action-btn {
+      flex: 1;
+      border: none;
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      transition: transform 0.16s ease, filter 0.2s ease, box-shadow 0.2s ease;
+    }
+    button.action-btn:hover {
+      filter: brightness(1.05);
+      transform: translateY(-2px);
+    }
+    button.action-btn:active { transform: scale(0.96); }
+    .btn-calc { background: var(--primary); }
+    .btn-clear { background: #4b5563; flex: 0.45; }
+    .btn-speak { background: var(--accent); width: 100%; margin-top: 10px; }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .res-item {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.35s ease;
+    }
+    .res-item:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+    }
+    .res-item.highlight {
+      background: var(--soft-tint);
+      border: 2px solid var(--primary);
+      grid-column: span 2;
+      animation: softGlow 2.6s ease-in-out infinite;
+    }
+    .res-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .res-unit {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .res-pop {
+      animation: popIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 4px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+      border-radius: 8px;
+      transition: transform 0.2s ease, background 0.2s ease;
+      animation: fadeSlideUp 0.38s ease both;
+    }
+    .history-item:hover {
+      transform: translateX(4px);
+      background: var(--soft-tint);
+    }
+    .history-item:last-child { border-bottom: none; }
+
+    .hidden { display: none; }
+    .footer-note {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="anim-enter">
+    <div>
+      <h1><span class="header-icon">📐</span> জমি পরিমাপ ক্যালকুলেটর</h1>
+      <p>শতক, বিঘা, কাঠা ও একর হিসাব (১০০% অফলাইন)</p>
+    </div>
+    <button id="settings-btn" class="settings-toggle" onclick="toggleSettings()">
+      <span class="gear-icon">⚙️</span> সেটিংস
+    </button>
+  </header>
+
+  <!-- SETTINGS PANEL WITH THEME SELECTOR -->
+  <div id="settings-panel" class="settings-panel hidden">
+    <h2>🎨 অ্যাপের থিম পরিবর্তন করুন</h2>
+    <div class="theme-grid">
+      <button id="theme-btn-green" class="theme-btn active" onclick="setTheme('green')">🌿 সবুজ কৃষি</button>
+      <button id="theme-btn-gold" class="theme-btn" onclick="setTheme('gold')">🌾 সোনালী ধান</button>
+      <button id="theme-btn-blue" class="theme-btn" onclick="setTheme('blue')">🌤️ নীল আকাশ</button>
+      <button id="theme-btn-dark" class="theme-btn" onclick="setTheme('dark')">🌙 ডার্ক মোড</button>
+    </div>
+  </div>
+
+  <div class="tabs anim-enter" style="animation-delay: 0.06s;">
+    <button id="tab-field" class="tab-btn active" onclick="switchTab('field')">🌾 ফিতা দিয়ে মাপ</button>
+    <button id="tab-conv" class="tab-btn" onclick="switchTab('conv')">🔄 একক রূপান্তর</button>
+  </div>
+
+  <!-- TAB 1: 4-SIDE FIELD MEASUREMENT -->
+  <div id="panel-field" class="card anim-enter" style="animation-delay: 0.12s;">
+    <h2>📏 জমির ৪ পাশের মাপ দিন (ফুটে)</h2>
+    <div class="plot-box">
+      <div class="grid-2">
+        <div>
+          <label>উত্তর আইল (ফুট)</label>
+          <input type="number" step="any" id="north" placeholder="যেমন: ১০০" />
+        </div>
+        <div>
+          <label>দক্ষিণ আইল (ফুট)</label>
+          <input type="number" step="any" id="south" placeholder="যেমন: ৯৮" />
+        </div>
+        <div>
+          <label>পূর্ব আইল (ফুট)</label>
+          <input type="number" step="any" id="east" placeholder="যেমন: ৬৫" />
+        </div>
+        <div>
+          <label>পশ্চিম আইল (ফুট)</label>
+          <input type="number" step="any" id="west" placeholder="যেমন: ৬৭" />
+        </div>
+      </div>
+    </div>
+
+    <label>জমির নাম বা নোট (ঐচ্ছিক)</label>
+    <input type="text" id="plot-note" placeholder="যেমন: বাড়ির পাশের ধানক্ষেত" />
+
+    <div class="btn-row">
+      <button class="action-btn btn-calc" onclick="calculateField()">✅ হিসাব করুন</button>
+      <button class="action-btn btn-clear" onclick="clearField()">মুছুন</button>
+    </div>
+  </div>
+
+  <!-- TAB 2: UNIT CONVERTER -->
+  <div id="panel-conv" class="card hidden">
+    <h2>🔄 একক পরিবর্তন করুন</h2>
+    <div class="grid-2">
+      <div>
+        <label>পরিমাণ লিখুন</label>
+        <input type="number" step="any" id="conv-amount" placeholder="যেমন: ১" oninput="convertUnits()" />
+      </div>
+      <div>
+        <label>একক বাছাই করুন</label>
+        <select id="conv-unit" onchange="convertUnits()">
+          <option value="shotok">শতক (Decimal)</option>
+          <option value="bigha">বিঘা (৩৩ শতক)</option>
+          <option value="katha">কাঠা (১.৬৫ শতক)</option>
+          <option value="acre">একর (১০০ শতক)</option>
+          <option value="sqft">বর্গফুট (Sq. Ft)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS CARD -->
+  <div class="card anim-enter" style="animation-delay: 0.18s;">
+    <h2>📊 মোট জমির পরিমাণ</h2>
+    <div class="result-grid">
+      <div class="res-item highlight" id="box-shotok">
+        <div class="res-val" id="res-shotok">০.০০ শতক</div>
+        <div class="res-unit">শতক / ডেসিমেল (Decimal)</div>
+      </div>
+      <div class="res-item" id="box-bigha">
+        <div class="res-val" id="res-bigha">০.০০</div>
+        <div class="res-unit">বিঘা (Bigha)</div>
+      </div>
+      <div class="res-item" id="box-katha">
+        <div class="res-val" id="res-katha">০.০০</div>
+        <div class="res-unit">কাঠা (Katha)</div>
+      </div>
+      <div class="res-item" id="box-acre">
+        <div class="res-val" id="res-acre">০.০০</div>
+        <div class="res-unit">একর (Acre)</div>
+      </div>
+      <div class="res-item" id="box-sqft">
+        <div class="res-val" id="res-sqft">০</div>
+        <div class="res-unit">বর্গফুট (Sq. Ft)</div>
+      </div>
+    </div>
+    <button class="action-btn btn-speak" onclick="speakResult()">🔊 হিসাব শুনুন</button>
+  </div>
+
+  <!-- SAVED HISTORY -->
+  <div class="card anim-enter" style="animation-delay: 0.24s;">
+    <h2>🗂️ সংরক্ষিত হিসাব</h2>
+    <div id="history-list" style="color:var(--muted); font-size:0.9rem;">এখনো কোনো হিসাব সংরক্ষিত নেই।</div>
+  </div>
+
+  <div class="footer-note">
+    হিসাবের সূত্র: ১ শতক = ৪৩৫.৬ বর্গফুট | ১ কাঠা = ৭২০ বর্গফুট | ১ বিঘা = ২০ কাঠা (১৪,৪০০ বর্গফুট)
+  </div>
+
+  <script>
+    const bnDigits = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+    function toBn(num) {
+      return String(num).replace(/\d/g, d => bnDigits[d]);
+    }
+
+    let currentSpoken = "এখনো কোনো হিসাব করা হয়নি।";
+
+    // Settings & Theme Management
+    function toggleSettings() {
+      const panel = document.getElementById("settings-panel");
+      const btn = document.getElementById("settings-btn");
+      const isHidden = panel.classList.contains("hidden");
+      panel.classList.toggle("hidden", !isHidden);
+      btn.classList.toggle("open", isHidden);
+    }
+
+    function setTheme(themeName) {
+      document.body.classList.remove("theme-gold", "theme-blue", "theme-dark");
+      if (themeName !== "green") {
+        document.body.classList.add(`theme-${themeName}`);
+      }
+
+      document.querySelectorAll(".theme-btn").forEach(b => b.classList.remove("active"));
+      const activeBtn = document.getElementById(`theme-btn-${themeName}`);
+      if (activeBtn) activeBtn.classList.add("active");
+
+      const metaColors = {
+        green: "#15803d",
+        gold: "#b45309",
+        blue: "#0369a1",
+        dark: "#0f172a"
+      };
+      document.getElementById("meta-theme-color").setAttribute("content", metaColors[themeName] || "#15803d");
+      localStorage.setItem("land_app_theme", themeName);
+    }
+
+    function switchTab(tab) {
+      const fieldTab = document.getElementById("tab-field");
+      const convTab = document.getElementById("tab-conv");
+      const fieldPanel = document.getElementById("panel-field");
+      const convPanel = document.getElementById("panel-conv");
+
+      fieldTab.classList.toggle("active", tab === "field");
+      convTab.classList.toggle("active", tab === "conv");
+
+      fieldPanel.classList.toggle("hidden", tab !== "field");
+      convPanel.classList.toggle("hidden", tab !== "conv");
+
+      const activePanel = tab === "field" ? fieldPanel : convPanel;
+      activePanel.classList.remove("panel-anim");
+      void activePanel.offsetWidth;
+      activePanel.classList.add("panel-anim");
+    }
+
+    function animateResults() {
+      ["box-shotok", "box-bigha", "box-katha", "box-acre", "box-sqft"].forEach((id, idx) => {
+        const el = document.getElementById(id);
+        el.classList.remove("res-pop");
+        void el.offsetWidth;
+        el.style.animationDelay = `${idx * 0.04}s`;
+        el.classList.add("res-pop");
+      });
+    }
+
+    function updateDisplay(sqft, noteText = "") {
+      const shotok = sqft / 435.6;
+      const katha = sqft / 720;
+      const bigha = sqft / 14400;
+      const acre = sqft / 43560;
+
+      document.getElementById("res-shotok").innerText = `${toBn(shotok.toFixed(2))} শতক`;
+      document.getElementById("res-bigha").innerText = toBn(bigha.toFixed(2));
+      document.getElementById("res-katha").innerText = toBn(katha.toFixed(2));
+      document.getElementById("res-acre").innerText = toBn(acre.toFixed(3));
+      document.getElementById("res-sqft").innerText = toBn(Math.round(sqft));
+
+      animateResults();
+
+      currentSpoken = `মোট জমি ${toBn(shotok.toFixed(2))} শতক, বা ${toBn(bigha.toFixed(2))} বিঘা, বা ${toBn(katha.toFixed(2))} কাঠা।`;
+
+      if (noteText) {
+        saveHistory(noteText, shotok.toFixed(2), bigha.toFixed(2));
+      }
+    }
+
+    function calculateField() {
+      const n = parseFloat(document.getElementById("north").value) || 0;
+      const s = parseFloat(document.getElementById("south").value) || 0;
+      const e = parseFloat(document.getElementById("east").value) || 0;
+      const w = parseFloat(document.getElementById("west").value) || 0;
+
+      if ((n === 0 && s === 0) || (e === 0 && w === 0)) {
+        alert("দয়া করে জমির দৈর্ঘ্য ও প্রস্থের মাপ ফুটে লিখুন।");
+        return;
+      }
+
+      const avgLength = (n && s) ? (n + s) / 2 : (n || s);
+      const avgWidth = (e && w) ? (e + w) / 2 : (e || w);
+      const sqft = avgLength * avgWidth;
+
+      const note = document.getElementById("plot-note").value.trim() || `জমি (${toBn(Math.round(avgLength))}×${toBn(Math.round(avgWidth))} ফুট)`;
+      updateDisplay(sqft, note);
+    }
+
+    function clearField() {
+      ["north", "south", "east", "west", "plot-note"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      updateDisplay(0);
+    }
+
+    function convertUnits() {
+      const val = parseFloat(document.getElementById("conv-amount").value) || 0;
+      const unit = document.getElementById("conv-unit").value;
+      let sqft = 0;
+
+      if (unit === "shotok") sqft = val * 435.6;
+      else if (unit === "bigha") sqft = val * 14400;
+      else if (unit === "katha") sqft = val * 720;
+      else if (unit === "acre") sqft = val * 43560;
+      else sqft = val;
+
+      updateDisplay(sqft);
+    }
+
+    function saveHistory(name, shotok, bigha) {
+      const list = JSON.parse(localStorage.getItem("land_history") || "[]");
+      list.unshift({ name, shotok, bigha });
+      if (list.length > 6) list.pop();
+      localStorage.setItem("land_history", JSON.stringify(list));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const list = JSON.parse(localStorage.getItem("land_history") || "[]");
+      const el = document.getElementById("history-list");
+      if (!list.length) {
+        el.innerHTML = "এখনো কোনো হিসাব সংরক্ষিত নেই।";
+        return;
+      }
+      el.innerHTML = list.map((item, idx) => `
+        <div class="history-item" style="animation-delay: ${idx * 0.05}s;">
+          <div><strong>${item.name}</strong></div>
+          <div>${toBn(item.shotok)} শতক (${toBn(item.bigha)} বিঘা)</div>
+        </div>
+      `).join("");
+    }
+
+    function speakResult() {
+      if (!('speechSynthesis' in window)) {
+        alert("আপনার ফোনে ভয়েস সুবিধা কাজ করছে না।");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(currentSpoken);
+      utter.lang = "bn-BD";
+      utter.rate = 0.95;
+      window.speechSynthesis.speak(utter);
+    }
+
+    // Load saved theme on startup
+    const savedTheme = localStorage.getItem("land_app_theme") || "green";
+    setTheme(savedTheme);
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
+    renderHistory();
+  </script>
+</body>
+</html>
