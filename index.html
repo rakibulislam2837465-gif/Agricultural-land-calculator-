@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>জমি পরিমাপ ক্যালকুলেটর (বাংলাদেশ)</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#15803d" id="meta-theme-color" />
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --bg-grad: #ecfdf5;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #e5e7eb;
+      --input-bg: #ffffff;
+      --primary: #15803d;
+      --primary-dark: #166534;
+      --accent: #0f766e;
+      --soft-tint: #dcfce7;
+      --plot-bg: #f0fdf4;
+      --glow-rgb: 22, 163, 74;
+    }
+
+    /* Theme 2: Golden Harvest (সোনালী ধান) */
+    body.theme-gold {
+      --bg: #fefce8;
+      --bg-grad: #fef3c7;
+      --card: #ffffff;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #fde68a;
+      --input-bg: #ffffff;
+      --primary: #b45309;
+      --primary-dark: #92400e;
+      --accent: #d97706;
+      --soft-tint: #fef3c7;
+      --plot-bg: #fffbeb;
+      --glow-rgb: 217, 119, 6;
+    }
+
+    /* Theme 3: Sky Blue (নীল আকাশ) */
+    body.theme-blue {
+      --bg: #f1f5f9;
+      --bg-grad: #e0f2fe;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #bae6fd;
+      --input-bg: #ffffff;
+      --primary: #0369a1;
+      --primary-dark: #075985;
+      --accent: #0284c7;
+      --soft-tint: #e0f2fe;
+      --plot-bg: #f0f9ff;
+      --glow-rgb: 2, 132, 199;
+    }
+
+    /* Theme 4: Dark Mode (ডার্ক মোড) */
+    body.theme-dark {
+      --bg: #0f172a;
+      --bg-grad: #1e293b;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --input-bg: #0f172a;
+      --primary: #22c55e;
+      --primary-dark: #16a34a;
+      --accent: #14b8a6;
+      --soft-tint: rgba(34, 197, 94, 0.16);
+      --plot-bg: rgba(34, 197, 94, 0.08);
+      --glow-rgb: 34, 197, 94;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(180deg, var(--bg-grad) 0%, var(--bg) 230px);
+      color: var(--text);
+      padding: 14px;
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100vh;
+      transition: background 0.35s ease, color 0.3s ease;
+    }
+
+    /* Animations */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(2deg); }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92); }
+      70% { transform: scale(1.03); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes softGlow {
+      0%, 100% { box-shadow: 0 3px 12px rgba(var(--glow-rgb), 0.16); }
+      50% { box-shadow: 0 6px 22px rgba(var(--glow-rgb), 0.34); }
+    }
+
+    @keyframes gearSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(180deg); }
+    }
+
+    .anim-enter {
+      animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 16px;
+      border-radius: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(var(--glow-rgb), 0.25);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.35s ease, box-shadow 0.35s ease;
+    }
+    header h1 {
+      font-size: 1.22rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .header-icon {
+      display: inline-block;
+      animation: floatSlow 2.8s ease-in-out infinite;
+    }
+    header p { font-size: 0.82rem; opacity: 0.92; margin-top: 3px; }
+
+    .settings-toggle {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.2s ease, background 0.2s ease;
+      white-space: nowrap;
+    }
+    .settings-toggle:hover { background: rgba(255, 255, 255, 0.3); }
+    .settings-toggle:active { transform: scale(0.95); }
+    .settings-toggle.open .gear-icon {
+      display: inline-block;
+      animation: gearSpin 0.4s ease forwards;
+    }
+
+    /* Settings Drawer */
+    .settings-panel {
+      background: var(--card);
+      border: 2px solid var(--primary);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+      animation: popIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .settings-panel h2 {
+      font-size: 1.05rem;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+    .theme-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .theme-btn {
+      padding: 11px 10px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .theme-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+    .theme-btn.active {
+      border-color: var(--primary);
+      background: var(--soft-tint);
+      box-shadow: 0 3px 10px rgba(var(--glow-rgb), 0.2);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      padding: 12px;
+      border: 2px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tab-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+    .tab-btn:active { transform: scale(0.96); }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(var(--glow-rgb), 0.28);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 
+    
